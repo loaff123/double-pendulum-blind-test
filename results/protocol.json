@@ -1,0 +1,1 @@
+{"clicks":[[610,98],[808,136],[790,540]],"fraction":0.5,"gap":"any invalid sample or dt over 1.5 times the prefix median interval breaks a run","length":"sum of median projected link lengths on valid prefix frames","primary":0.05,"seconds":4.0,"seed":9,"source":"1c0b5b6a40d881411e09c50d3019c1860c74db7c955676b0f0f8efbb8f4a3cc9","sustain":0.1,"thresholds":[0.02,0.05,0.1]}
