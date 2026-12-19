@@ -1,6 +1,7 @@
 """Build a static, file:// compatible Pages site from the locked experiment."""
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 
@@ -39,7 +40,7 @@ def build(dest, skip_frames=False):
         raise ValueError("Wrong source MP4")
     dest.mkdir(parents=True,exist_ok=True)
     for item in Path("site").glob("*"):
-        if item.is_file() and item.suffix in {".js",".css",".html",".svg"}:
+        if item.is_file() and item.suffix in {".css",".svg"}:
             shutil.copyfile(item,dest/item.name)
     shutil.copytree("site/fonts",dest/"fonts",dirs_exist_ok=True)
     shutil.copyfile("LICENSE",dest/"GPL-3.txt")
@@ -50,7 +51,21 @@ def build(dest, skip_frames=False):
     data.update({k:s[k] for k in ("scores","validation","tip_px","angles_deg","flags","reference")})
     data.update(cut=lock["manifest"]["cut"],lockHash=s["lock_sha256"],
                 synthetic=read("results/synthetic.json"),samples=np.round(lock["samples"],3).tolist())
-    (dest/"data.js").write_text("window.EXPERIMENT="+json.dumps(data,separators=(",",":"))+";\n")
+    # Deliver the small runtime and its recorded inputs atomically. A transient
+    # failure on any one of four separate script requests could strand the UI.
+    markup = Path("site/index.html").read_text(encoding="utf8")
+    tags = re.compile(r'  <script defer src="\./([a-z]+\.js)"></script>\n')
+    scripts = []
+    for name in tags.findall(markup):
+        if name == "data.js":
+            src = "window.EXPERIMENT="+json.dumps(data, separators=(",",":"))+";"
+        else:
+            src = (Path("site")/name).read_text(encoding="utf8")
+        scripts.append("<script>\n"+src.replace("</", "<\\/")+"\n</script>")
+    if len(scripts) != 4:
+        raise ValueError("Expected data, physics, charts and application scripts")
+    html = tags.sub("",markup).replace("</body>", "\n".join(scripts)+"\n</body>")
+    (dest/"index.html").write_text(html,encoding="utf8")
 
 
 if __name__ == "__main__":
