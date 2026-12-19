@@ -16,12 +16,12 @@ The [protocol](data/protocol.json) fixes the first four seconds of the MP4 and c
 
 | Time from first withheld frame | 2% | **5%** | 10% |
 |---|---:|---:|---:|
-| Damped rigid arms | 0.184 s | **1.285 s** | ≥1.994 s¹ |
+| Damped rigid arms | 0.184 s | **1.285 s** | ≥1.993 s¹ |
 | Ideal point masses | 0.150 s | 0.217 s | 0.292 s |
 | Constant angular velocity | 0.025 s | 0.042 s | 0.067 s |
 | Frozen pose | 0.000 s | 0.017 s | 0.033 s |
 
-¹ No sustained 10% miss before the last sample. The observed duration is 1.993656 s, rounded in the table. All rows use the same cutoff, projected length and [external Tracker coordinates](data/tracker.csv). Tracker supplies a scoring proxy. The ideal model uses the fitted cutoff motion, scale, mass ratio and projection with point loads and zero damping. It has no separate fit.
+¹ No sustained 10% miss before the last sample. The observed duration is 1.993656 s, rounded down for the lower bound. All rows use the same cutoff, projected length and [external Tracker coordinates](data/tracker.csv). Tracker supplies a scoring proxy. The ideal model uses the fitted cutoff motion, scale, mass ratio and projection with point loads and zero damping. It has no separate fit.
 
 **Trace the headline.** The limit is 0.05 × 597.303639 = 29.865182 px. The first isolated crossing at frame 274 subsides. Frame 393 has 22.20 px of error. Every sample from 394 through 406 exceeds the limit, spanning 0.1001 s. From the first hidden frame 240 to frame 394, the video clock advances from 180180 to 295795 ticks. The difference is 154 frames, or 115615 / 90000 = **1.284611… s**. The demo rounds directly to two decimals. [Recount all 24 scores](scripts/verify_result.py) from integer timestamps, locked paths, reference CSV and image observations using only the Python standard library.
 

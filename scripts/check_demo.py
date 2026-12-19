@@ -131,11 +131,11 @@ def check(browser, url, width, height, out, links):
         with page.expect_popup() as opened:
             get("#github").click()
         repo=opened.value
-        repo.wait_for_load_state("domcontentloaded")
+        repo.wait_for_url(REPO,wait_until="domcontentloaded")
         assert repo.url.rstrip("/")==REPO and SLUG in repo.title()
-        assert repo.get_by_role("link", name="Sign in",exact=True).count()>0
+        repo.get_by_role("link", name="Sign in",exact=True).first.wait_for(state="attached")
         link=repo.locator(f'article a[href="{LIVE}"]').first
-        assert link.is_visible()
+        link.wait_for(state="visible")
         link.click()
         repo.wait_for_url(LIVE)
         assert repo.locator("#reveal").inner_text()=="Reveal footage"
