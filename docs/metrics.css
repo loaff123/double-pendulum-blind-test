@@ -1,0 +1,83 @@
+.metrics {
+  color: #20211f;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.metrics .m-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px 5%;
+  padding: 22px 0;
+}
+.metrics .m-pair + .m-pair { border-top: 1px solid #e6e5df; }
+.metrics h3, .metrics figcaption {
+  font-size: 16px;
+  letter-spacing: -.025em;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 0 0 10px;
+}
+.metrics h3 + figure figcaption { color: #545652; font-size: 13px; font-weight: 550; }
+.metrics p { color: #565854; margin: 0; font-size: 14px; line-height: 1.6; }
+.metrics p + p { margin-top: 10px; }
+.metrics p.m-hint { color: #08716f; font-weight: 550; margin-bottom: 16px; }
+.metrics table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.metrics th, .metrics td { text-align: right; padding: 8px 6px; border-bottom: 1px solid #edede9; }
+.metrics th { font-weight: 550; }
+.metrics th:first-child { text-align: left; padding-left: 0; }
+.metrics thead { color: #666963; }
+.metrics tr > :nth-child(3) { background: #fff2ec; font-weight: 650; }
+.metrics tbody tr:first-child { color: #ad360e; }
+.metrics table + p, .metrics figure p { font-size: 12px; margin-top: 10px; }
+.metrics figure { margin: 0; }
+.metrics .m-key, .metrics .m-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: #565854;
+}
+.metrics .m-key span { display: inline-flex; align-items: center; gap: 6px; }
+.metrics .m-key i { width: 20px; border-top: 2px solid; }
+.metrics .m-rigid { color: #ed501f; }
+.metrics .m-ideal { color: #087f7d; stroke-dasharray: 6 3; }
+.metrics .m-frozen { color: #78619b; stroke-dasharray: 2 4; }
+.metrics .m-velocity { color: #343a46; }
+.metrics .m-limit { color: #676a65; stroke-dasharray: 4 4; }
+.metrics i.m-limit, .metrics i.m-ideal { border-top-style: dashed; }
+.metrics i.m-frozen { border-top: 3px dotted; }
+.metrics .m-band { background: #b6e0da; fill: #b6e0da; }
+.metrics i.m-band { height: 9px; border: 0; }
+.metrics .m-plot {
+  position: relative;
+  height: clamp(122px, 17cqw, 178px);
+  margin: 22px 16px 36px 32px;
+  font-size: 11px;
+  color: #666963;
+  line-height: 1;
+  background: linear-gradient(#e6e5df 1px, transparent 1px) 0 0 / 100% 50%;
+  border-bottom: 1px solid #e6e5df;
+}
+.metrics .m-plot svg { display: block; overflow: visible; width: 100%; height: 100%; }
+.metrics .m-plot path { stroke: currentColor; stroke-width: 2; fill: none; vector-effect: non-scaling-stroke; }
+.metrics path.m-limit { stroke-width: 1.2; }
+.metrics .m-plot circle { stroke: #fff; fill: #20211f; stroke-width: 2; }
+.metrics .m-y, .metrics .m-x { position: absolute; white-space: nowrap; }
+.metrics .m-y { right: calc(100% + 8px); transform: translateY(50%); }
+.metrics .m-x { top: calc(100% + 9px); transform: translateX(-50%); }
+.metrics .m-strip { display: block; width: 100%; height: 12px; background: #ecebe7; margin: 16px 0 6px; }
+.metrics .m-strip rect { fill: #087f7d; }
+.metrics .m-strip path { stroke: white; stroke-width: 2; }
+.metrics .m-labels { justify-content: space-between; }
+@container (max-width: 700px) {
+  .metrics .m-pair { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px 0; }
+  .metrics th, .metrics td { padding: 8px 4px; }
+}
+@container (max-width: 360px) {
+  .metrics table, .metrics .m-key { font-size: 11px; }
+  .metrics .m-key { gap: 7px 10px; }
+  .metrics td { white-space: nowrap; }
+  .metrics p { font-size: 13px; }
+}
+.metrics i.m-dot { width: 7px; height: 7px; border: none; border-radius: 50%; background: #20211f; }

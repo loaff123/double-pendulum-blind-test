@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double pendulum · Blind forecast</title>
+  <meta name="description" content="How long can a physics model predict two swinging wooden arms? Reveal a locked forecast against a real recording, one frame at a time.">
+  <link rel="icon" href="./icon.svg">
+  <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./frames/10.webp" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./metrics.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./physics.js"></script>
+  <script defer src="./metrics.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="ico-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 118 0v3M12 14v3"/></symbol>
+  <symbol id="ico-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
+  <symbol id="ico-undo" viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.8 7M3.5 4v6h6"/></symbol>
+  <symbol id="ico-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="ico-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="ico-play" viewBox="0 0 24 24"><path d="M6.8 4.8q0-2.1 1.9-1l12 7q1.9 1.2 0 2.4l-12 7q-1.9 1.1-1.9-1Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ico-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="ico-sliders" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="ico-plot" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l4-5 4 3 6-8"/></symbol>
+  <symbol id="ico-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></symbol>
+  <symbol id="ico-step" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z" fill="currentColor"/></symbol>
+  <symbol id="ico-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .6a11.7 11.7 0 00-3.7 22.8c.6.11.8-.25.8-.56v-2.18c-3.3.72-4-1.4-4-1.4-.54-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.4.97.1-.76.41-1.28.75-1.57-2.65-.3-5.44-1.33-5.44-5.88 0-1.3.46-2.36 1.22-3.18-.12-.3-.53-1.51.12-3.13 0 0 .99-.32 3.25 1.21a11.5 11.5 0 015.96 0c2.25-1.53 3.24-1.21 3.24-1.21.65 1.62.24 2.83.12 3.13a4.58 4.58 0 011.22 3.18c0 4.56-2.78 5.57-5.44 5.87.43.37.81 1.1.81 2.24v3.18c0 .31.21.68.82.56A11.7 11.7 0 0012 .6Z"/></symbol>
+</svg>
+<header><nav class="wrap">
+  <div class="brand"><img src="./icon.svg" width="36" height="36" alt=""><span data-en="Double pendulum" data-zh="双摆实验"></span></div>
+  <div class="navRight">
+    <div class="lang"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+    <a id="github" href="https://github.com/loaff123/double-pendulum-blind-test" target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#ico-github"/></svg><span>GitHub</span><svg class="external"><use href="#ico-ext"/></svg></a>
+  </div>
+</nav></header>
+<main class="wrap">
+  <div class="hero" aria-live="polite">
+    <div class="eyebrow"><span data-en="Experiment 09" data-zh="实验 09"></span><i></i><span data-en="Blind forecast" data-zh="盲测预测"></span></div>
+    <h1 id="heading">How far ahead can you predict the swing?</h1>
+    <p id="lede"></p>
+  </div>
+  <section class="player" aria-label="Double pendulum">
+    <div class="viewer">
+      <div class="screen video">
+        <canvas id="real" width="1280" height="720" role="img"></canvas>
+        <div class="badge"><span class="record"></span><span id="leftLabel"></span></div>
+        <span id="frame" class="corner"></span>
+        <div class="cover" id="cover" hidden><svg><use href="#ico-lock"/></svg><b data-en="Footage hidden" data-zh="画面已隐藏"></b><span data-en="The forecast is running blind." data-zh="模型正独立预测运动。"></span></div>
+        <div id="loadError" hidden></div>
+      </div>
+      <div class="screen model">
+        <canvas id="sim" width="1280" height="720" role="img"></canvas>
+        <div class="badge"><svg><use href="#ico-lock"/></svg><span data-en="Locked forecast" data-zh="已锁定的预测"></span></div>
+        <div class="corner" id="legend"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="rail">
+        <div class="track"><div class="future"></div><div id="progress"></div><i id="cutMark"></i><i id="missMark" hidden></i><i id="thumb"></i></div>
+        <input id="scrub" type="range" min="0" max="479" step="1" value="120">
+        <div class="ticks"><span>0.00 s</span><button id="cutTo"></button><button id="missTo" hidden></button><span>4.00 s</span></div>
+      </div>
+      <div class="toolbar">
+        <div class="transport">
+          <button id="play"><svg><use href="#ico-play"/></svg></button>
+          <button id="prev" class="plain"><svg><use href="#ico-step"/></svg></button>
+          <button id="next" class="plain"><svg><use href="#ico-step"/></svg></button>
+          <samp><b id="time"></b><span> / 4.00 s</span></samp>
+          <label class="speed"><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><svg><use href="#ico-down"/></svg></label>
+          <button id="reset" class="plain"><svg><use href="#ico-undo"/></svg><span data-en="Reset" data-zh="重置"></span></button>
+        </div>
+        <button id="reveal" class="primary"><svg><use href="#ico-eye"/></svg><span></span></button>
+      </div>
+    </div>
+  </section>
+  <section class="explore">
+    <div class="about"><svg><use href="#ico-sliders"/></svg><div><h2 data-en="Change the starting angle" data-zh="改变初始角度"></h2><p data-en="Try a separate simulation. The score stays locked." data-zh="独立模拟，不影响已锁定的得分。"></p></div></div>
+    <div class="adjust"><span>−5°</span><input type="range" min="-5" max="5" step=".1" value="0" id="angle"><span>+5°</span>
+    <output for="angle" id="delta">0.0°</output></div>
+  </section>
+  <details id="report">
+    <summary><svg><use href="#ico-plot"/></svg><span data-en="Method &amp; results" data-zh="方法与结果"></span><svg class="chevron"><use href="#ico-down"/></svg></summary>
+    <div id="metrics"></div>
+    <div id="keys" class="small"></div>
+    <div class="calibrate"><button id="startClicks" data-en="Mark the first frame" data-zh="标记第一帧"></button>
+    <div id="annotation" hidden>
+      <p id="clickText" aria-live="polite"></p>
+      <canvas width="1280" height="720" id="mark"></canvas>
+      <div><button id="undoClick" data-en="Undo" data-zh="撤销"></button> <a download="clicks.json" id="download" hidden data-en="Download clicks.json" data-zh="下载 clicks.json"></a></div>
+    </div></div>
+  </details>
+</main>
+<footer class="wrap">
+  <span><span data-en="Footage by" data-zh="视频作者"></span> Andrzej Morawa &amp; Karol Strama · <a href="https://www.compadre.org/Portal/items/detail.cfm?ID=15023" target="_blank" rel="noopener">ComPADRE</a> · <a href="./GPL-3.txt">GPLv3</a></span>
+  <span data-en="Cached forecast · Live angle simulation" data-zh="预计算预测 · 实时角度模拟"></span>
+</footer>
+<noscript>This experiment needs JavaScript.</noscript>
+</body></html>
